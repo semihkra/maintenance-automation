@@ -1,0 +1,817 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkShop — Bakım & Finans</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+
+<body>
+
+  
+  <div id="login-page">
+    <div class="login-left">
+      <div class="login-brand">
+        <div class="login-brand-icon">⚙</div>
+        <span class="login-brand-name">WorkShop</span>
+      </div>
+      <div class="login-headline">
+        <h1>Bakım &amp; Finans<br /><span>Otomasyonu</span></h1>
+        <p>Müşteri yönetiminden bakım takibine, ziyaret kaydından kâr/zarar raporlarına kadar tek platformda.</p>
+      </div>
+      <div class="login-features">
+        <div class="lf-card"><strong>Müşteri & Cihaz</strong><span>Tüm ekipman geçmişi</span></div>
+        <div class="lf-card"><strong>Bakım Takip</strong><span>Otomatik period hesabı</span></div>
+        <div class="lf-card"><strong>Finans Takibi</strong><span>Kâr/zarar analizi</span></div>
+        <div class="lf-card"><strong>Görev Atama</strong><span>Teknisyen iş akışı</span></div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-box">
+        <h2>Giriş Yap</h2>
+        <p>Hesabınıza erişmek için bilgilerinizi girin.</p>
+        <form id="login-form">
+          <div class="field"><label>E-posta</label><input id="lu" type="text" value="admin@maintenance.local"
+              placeholder="admin@maintenance.local" />
+          </div>
+          <div class="field"><label>Şifre</label><input id="lp" type="password" value="Admin123!"
+              placeholder="••••••••" /></div>
+          <div id="login-err" class="inlineErr hidden"></div>
+          <button type="submit" class="login-submit" id="login-btn">Giriş →</button>
+        </form>
+        <span class="login-hint">WorkShop — Bakım & Finans Otomasyonu</span>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="app" class="hidden">
+
+    <nav class="topnav">
+      <div class="nav-brand">
+        <div class="nav-brand-icon">⚙</div>
+        <span class="nav-brand-text">WorkShop</span>
+      </div>
+      <div class="nav-tabs">
+        <a class="ntab active" data-page="dashboard" data-roles="Admin,ShopOwner">Gösterge</a>
+        <a class="ntab" data-page="customers" data-roles="ShopOwner">Müşteriler</a>
+        <a class="ntab" data-page="devices" data-roles="ShopOwner">Cihazlar</a>
+        <a class="ntab" data-page="tasks" data-roles="ShopOwner,Technician">Görevler</a>
+        <div class="ntab-sep" data-roles="Admin,ShopOwner"></div>
+        <a class="ntab" data-page="users" data-roles="Admin">Sistem Kullanıcıları</a>
+        <a class="ntab" data-page="users" data-roles="ShopOwner">Ekibim</a>
+        <div class="ntab-sep" data-roles="ShopOwner"></div>
+        <a class="ntab" data-page="reports" data-roles="ShopOwner">Raporlar</a>
+        <div class="ntab-sep" data-roles="Admin,ShopOwner"></div>
+        <a class="ntab" data-page="notifications" data-roles="Admin,ShopOwner">Bildirimler</a>
+      </div>
+      <div class="nav-right">
+        <span class="nav-user-label" id="nav-user-info"></span>
+        <span class="nav-clock" id="nclock"></span>
+        <button class="btn ghost sm" id="scan-btn" data-roles="Admin,ShopOwner">Bakım Tara</button>
+        <button class="btn ghost sm" id="logout-btn">Çıkış</button>
+      </div>
+    </nav>
+
+    <div class="content">
+
+      
+      <section id="page-dashboard" class="view active">
+        <div class="ph">
+          <div class="ph-left">
+            <h2>Gösterge</h2>
+            <p>Sistemin anlık özeti</p>
+          </div>
+        </div>
+        <div class="dash">
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-val" id="s-customers">—</div>
+              <div class="metric-label">Müşteri</div>
+            </div>
+            <div class="metric">
+              <div class="metric-val" id="s-devices">—</div>
+              <div class="metric-label">Cihaz</div>
+            </div>
+            <div class="metric">
+              <div class="metric-val" id="s-maint">—</div>
+              <div class="metric-label">Bu ay bakım</div>
+            </div>
+            <div class="metric hl">
+              <div class="metric-val" id="s-profit">—</div>
+              <div class="metric-label">Bu ay net kâr</div>
+            </div>
+          </div>
+          <div class="dash-full hidden" id="d-admin-breakdown"
+            style="padding:16px; background:#fff; border-radius:12px; margin-bottom:24px; border:1px solid var(--border);">
+            <div class="panel-hd"><span class="panel-hd-title">İşletme Bazlı Kâr Özeti</span></div>
+            <div class="tbl-wrap">
+              <table class="tbl" style="margin-top:12px">
+                <thead>
+                  <tr>
+                    <th>İşletme</th>
+                    <th style="text-align:right">Aylık Ciro</th>
+                    <th style="text-align:right">Aylık Net Kâr</th>
+                  </tr>
+                </thead>
+                <tbody id="d-breakdown-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="dash-left">
+            <div class="panel">
+              <div class="panel-hd"><span class="panel-hd-title">Yaklaşan Bakımlar</span></div>
+              <div class="feed" id="upcoming-feed"></div>
+            </div>
+          </div>
+          <div class="dash-right">
+            <div class="panel">
+              <div class="panel-hd"><span class="panel-hd-title">Son Bakım Ziyaretleri</span></div>
+              <div class="feed" id="recent-visits-feed"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="page-customers" class="view hidden">
+        <div class="ph">
+          <div class="ph-left">
+            <h2>Müşteriler</h2>
+            <p id="customer-count">— kayıt</p>
+          </div>
+          <div class="ph-right">
+            <input type="text" id="cust-search" class="ctrl wide" placeholder="İsim ya da şirket ara…" />
+            <button class="btn" id="btn-new-cust">+ Müşteri Ekle</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Ad Soyad</th>
+                <th>Şirket</th>
+                <th>Telefon</th>
+                <th>E-posta</th>
+                <th>Durum</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="custs-tbody">
+              <tr>
+                <td colspan="7" class="tbl-empty">Yükleniyor…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      
+      <section id="page-devices" class="view hidden">
+        <div class="ph">
+          <div class="ph-left">
+            <h2>Cihazlar</h2>
+            <p id="device-count">— kayıt</p>
+          </div>
+          <div class="ph-right">
+            <div class="cat-tabs" data-roles="Admin">
+              <button class="cat-tab active" data-cat="">Tümü</button>
+              <button class="cat-tab" data-cat="1">🛗 Asansör</button>
+              <button class="cat-tab" data-cat="2">🔥 Kombi</button>
+              <button class="cat-tab" data-cat="3">💧 Su Arıtıcı</button>
+            </div>
+            <select id="dev-cust-filter" class="ctrl">
+              <option value="">Tüm müşteriler</option>
+            </select>
+            <button class="btn" id="btn-new-dev">+ Cihaz Ekle</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tür</th>
+                <th>Model</th>
+                <th>Seri No</th>
+                <th>Müşteri</th>
+                <th>Kurulum</th>
+                <th>Son Bakım</th>
+                <th>Sonraki Bakım</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="devs-tbody">
+              <tr>
+                <td colspan="9" class="tbl-empty">Yükleniyor…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      
+      <section id="page-tasks" class="view hidden">
+        <div class="ph">
+          <div class="ph-left">
+            <h2>Görevler</h2>
+            <p>Bakım görev yönetimi</p>
+          </div>
+          <div class="ph-right">
+            <select id="task-status-filter" class="ctrl">
+              <option value="">Tüm durumlar</option>
+              <option value="Planned">Planlandı</option>
+              <option value="Assigned">Atandı</option>
+              <option value="Completed">Tamamlandı</option>
+              <option value="Incomplete">Tamamlanamadı</option>
+              <option value="Cancelled">İptal</option>
+            </select>
+            <button class="btn ghost" id="task-filter-btn">Filtrele</button>
+            <button class="btn" id="btn-new-task" data-roles="Admin,ShopOwner">+ Görev Oluştur</button>
+            <button class="btn ghost" id="btn-clear-tasks" data-roles="ShopOwner,Technician" style="color:var(--danger)">Temizle</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Cihaz</th>
+                <th>Müşteri</th>
+                <th>Durum</th>
+                <th>Tür</th>
+                <th>Planlanan Tarih</th>
+                <th>Teknisyen</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tasks-tbody">
+              <tr>
+                <td colspan="8" class="tbl-empty">Yükleniyor…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      
+      <section id="page-maintenance" class="view hidden">
+        <div class="ph">
+          <div class="ph-left">
+            <h2>Bakım Merkezi</h2>
+            <p>Servis ziyaretleri ve finansal kayıtlar</p>
+          </div>
+          <div class="ph-right">
+            <button class="btn" id="maint-open">+ Bakım Yap</button>
+          </div>
+        </div>
+
+        <div id="mtab-records">
+          <div class="ph-right date-range" style="margin-bottom:16px">
+            <input type="date" id="m-from" class="ctrl" />
+            <span class="date-sep">—</span>
+            <input type="date" id="m-to" class="ctrl" />
+            <button class="btn ghost" id="m-filter-btn">Filtrele</button>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Cihaz</th>
+                  <th>Müşteri</th>
+                  <th>Tür</th>
+                  <th>Tarih</th>
+                  <th>Açıklama</th>
+                  <th>Finans</th>
+                  <th>Kâr / Zarar</th>
+                  <th>Sonraki Bakım</th>
+                </tr>
+              </thead>
+              <tbody id="maint-tbody">
+                <tr>
+                  <td colspan="9" class="tbl-empty">Yükleniyor…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      
+      <section id="page-users" class="view hidden">
+        <div class="ph">
+          <div class="ph-left" data-roles="Admin">
+            <h2>Kullanıcılar</h2>
+            <p>Sistem genelindeki tüm kullanıcıları yönetin</p>
+          </div>
+          <div class="ph-left hidden" data-roles="ShopOwner">
+            <h2>Ekibim</h2>
+            <p>İşletmenize ait teknisyenleri yönetin</p>
+          </div>
+          <div class="ph-right">
+            <select id="user-role-filter" class="ctrl" data-roles="Admin">
+              <option value="">Tüm roller</option>
+              <option value="Admin">Yönetici</option>
+              <option value="ShopOwner">İşletme Sahibi</option>
+              <option value="Technician">Teknisyen</option>
+            </select>
+            <button class="btn" id="btn-new-user">+ Yeni Ekle</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Ad Soyad</th>
+                <th>E-posta</th>
+                <th>Rol</th>
+                <th>Uzmanlık</th>
+                <th>Sahibi</th>
+                <th>Durum</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr>
+                <td colspan="9" class="tbl-empty">Yükleniyor…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      
+      <section id="page-reports" class="view hidden">
+        <div class="ph">
+          <div class="ph-left">
+            <h2>Aylık Rapor</h2>
+            <p>Kâr/zarar ve gelir analizi</p>
+          </div>
+          <div class="ph-right">
+            <select id="r-year" class="ctrl"></select>
+            <select id="r-month" class="ctrl">
+              <option value="1">Ocak</option>
+              <option value="2">Şubat</option>
+              <option value="3">Mart</option>
+              <option value="4">Nisan</option>
+              <option value="5">Mayıs</option>
+              <option value="6">Haziran</option>
+              <option value="7">Temmuz</option>
+              <option value="8">Ağustos</option>
+              <option value="9">Eylül</option>
+              <option value="10">Ekim</option>
+              <option value="11">Kasım</option>
+              <option value="12">Aralık</option>
+            </select>
+            <button class="btn" id="r-load">Getir</button>
+            <button class="btn ghost hidden" id="r-print-btn">📄 PDF İndir</button>
+          </div>
+        </div>
+        <div id="r-result" class="hidden">
+          <div class="report-grid">
+            <div class="rc">
+              <div class="rc-label">Toplam Gelir</div>
+              <div class="rc-value pos" id="r-rev">—</div>
+            </div>
+            <div class="rc">
+              <div class="rc-label">Toplam Maliyet</div>
+              <div class="rc-value" id="r-cost">—</div>
+            </div>
+            <div class="rc">
+              <div class="rc-label">Ziyaret Sayısı</div>
+              <div class="rc-value" id="r-cnt">—</div>
+            </div>
+            <div class="rc hl">
+              <div class="rc-label">Net Kâr / Zarar</div>
+              <div class="rc-value" id="r-profit">—</div>
+            </div>
+          </div>
+          <div class="bar-stat">
+            <span class="bar-stat-label">Kâr Marjı</span>
+            <div class="bar-track">
+              <div class="bar-fill" id="r-bar" style="width:0%"></div>
+            </div>
+            <span class="bar-pct" id="r-pct">—</span>
+          </div>
+          <div id="r-breakdown" class="hidden" style="margin-top:24px;">
+            <h3>İşletme Bazlı Finansal Analiz</h3>
+            <div class="tbl-wrap">
+              <table class="tbl" style="margin-top:12px">
+                <thead>
+                  <tr>
+                    <th>İşletme</th>
+                    <th style="text-align:right">Ciro</th>
+                    <th style="text-align:right">Net Kâr</th>
+                  </tr>
+                </thead>
+                <tbody id="r-breakdown-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="page-notifications" class="view hidden">
+        <div class="ph">
+          <div class="ph-left">
+            <h2>Bildirimler</h2>
+            <p>Gönderim logları</p>
+          </div>
+          <div class="ph-right date-range">
+            <input type="date" id="n-from" class="ctrl" />
+            <span class="date-sep">—</span>
+            <input type="date" id="n-to" class="ctrl" />
+            <button class="btn ghost" id="n-filter-btn">Filtrele</button>
+            <button class="btn" id="n-trigger-btn">Tarama Başlat</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>İşletme</th>
+                <th>Müşteri</th>
+                <th>Cihaz</th>
+                <th>Tür</th>
+                <th>Zaman</th>
+                <th>Durum</th>
+                <th>Hata</th>
+              </tr>
+            </thead>
+            <tbody id="notif-tbody">
+              <tr>
+                <td colspan="8" class="tbl-empty">Yükleniyor…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  
+  <div id="dr-customer" class="dov hidden">
+    <div class="drawer">
+      <div class="dh"><span class="dh-title" id="dr-cust-title">Yeni Müşteri</span><button class="dh-close"
+          data-close="dr-customer">✕</button></div>
+      <div class="db">
+        <form id="cust-form">
+          <input type="hidden" id="cust-id" />
+          <div class="field"><label>Ad Soyad *</label><input id="cf-name" type="text" required /></div>
+          <div class="field"><label>Şirket *</label><input id="cf-company" type="text" required /></div>
+          <div class="field-row">
+            <div class="field"><label>Telefon *</label><input id="cf-phone" type="text" required /></div>
+            <div class="field"><label>E-posta *</label><input id="cf-email" type="email" required /></div>
+          </div>
+          <div class="field"><label>Adres</label><input id="cf-addr" type="text" /></div>
+          <div class="field hidden" id="cf-active-wrap">
+            <label class="chk-label"><input type="checkbox" id="cf-active" checked /> Aktif hesap</label>
+          </div>
+          <div id="cust-err" class="inlineErr hidden"></div>
+        </form>
+      </div>
+      <div class="df">
+        <button class="btn ghost" data-close="dr-customer">Vazgeç</button>
+        <button class="btn" id="cust-save">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="dr-device" class="dov hidden">
+    <div class="drawer">
+      <div class="dh"><span class="dh-title" id="dr-dev-title">Yeni Cihaz</span><button class="dh-close"
+          data-close="dr-device">✕</button></div>
+      <div class="db">
+        <form id="dev-form">
+          <input type="hidden" id="dev-id" />
+          <div class="field"><label>Müşteri *</label><select id="df-cust" required>
+              <option value="">Seçin</option>
+            </select></div>
+          <div class="field">
+            <label>Cihaz Türü *</label>
+            <select id="df-category" required>
+              <option value="1">🛗 Asansör</option>
+              <option value="2">🔥 Kombi / Kazan</option>
+              <option value="3">💧 Su Arıtıcı</option>
+            </select>
+            <span id="df-category-locked" class="locked-info hidden"></span>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Model *</label><input id="df-model" type="text" required /></div>
+            <div class="field"><label>Seri No *</label><input id="df-serial" type="text" required /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Kurulum Tarihi *</label><input id="df-install" type="date" required /></div>
+            <div class="field"><label>Bakım Aralığı (gün) *</label><input id="df-interval" type="number" value="365"
+                min="1" required /></div>
+          </div>
+          <div id="elevator-fields">
+            <div class="field-row">
+              <div class="field"><label>Kat Sayısı</label><input id="df-floors" type="number" min="1" value="4" /></div>
+              <div class="field"><label>Kapasite (kg)</label><input id="df-capacity" type="number" min="0"
+                  value="450" /></div>
+            </div>
+            <div class="field">
+              <label class="chk-label"><input type="checkbox" id="df-emergency" /> Acil kurtarma sistemi (ARD)</label>
+            </div>
+          </div>
+          <div id="boiler-fields" class="hidden">
+            <div class="field-row">
+              <div class="field"><label>Marka</label><input id="df-brand" type="text"
+                  placeholder="Viessmann, Buderus…" /></div>
+              <div class="field"><label>Yakıt Türü</label>
+                <select id="df-fuel">
+                  <option value="1">Doğalgaz</option>
+                  <option value="2">Mazot</option>
+                  <option value="3">Elektrik</option>
+                  <option value="99">Diğer</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="chk-label"><input type="checkbox" id="df-hermetic" checked /> Hermetik (kombi)</label>
+            </div>
+          </div>
+          <div id="waterpurifier-fields" class="hidden">
+            <div class="field-row">
+              <div class="field"><label>Filtre Değişim Aralığı (gün)</label><input id="df-wp-interval" type="number"
+                  min="1" placeholder="180" /></div>
+              <div class="field"><label>Son Filtre Değişim Tarihi</label><input id="df-wp-lastchange" type="date" />
+              </div>
+            </div>
+          </div>
+          <div class="field"><label>Notlar</label><textarea id="df-notes" rows="2"></textarea></div>
+          <div id="dev-err" class="inlineErr hidden"></div>
+        </form>
+      </div>
+      <div class="df">
+        <button class="btn ghost" data-close="dr-device">Vazgeç</button>
+        <button class="btn" id="dev-save">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="dr-maint" class="dov hidden">
+    <div class="drawer wide">
+      <div class="dh"><span class="dh-title">Bakım Tamamla</span><button class="dh-close"
+          data-close="dr-maint">✕</button></div>
+      <div class="db">
+        <form id="maint-form">
+          <input type="hidden" id="mf-device-id" />
+          <div class="dtag" id="mf-device-info"></div>
+          <div class="field-row">
+            <div class="field"><label>Bakım Tarihi *</label><input id="mf-date" type="date" required /></div>
+            <div class="field"><label>Bakım Türü *</label>
+              <select id="mf-type" required>
+                <option value="1">Periyodik Bakım</option>
+                <option value="2">Arıza Onarım</option>
+                <option value="3">Filtre Değişimi</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Açıklama</label><textarea id="mf-desc" rows="3"
+              placeholder="Yapılan işlemler..."></textarea></div>
+          <div style="margin:20px 0 14px;border-top:1px solid var(--border);padding-top:16px">
+            <label class="chk-label"><input type="checkbox" id="mf-wo-toggle" /> Bu ziyaret için finans/fatura kaydı
+              oluştur</label>
+          </div>
+          <div id="mf-wo-fields" class="hidden">
+            <div class="field-row">
+              <div class="field"><label>Personel Maliyeti ₺</label><input id="mf-wo-personnel" type="number" step="0.01"
+                  value="0" min="0" /></div>
+              <div class="field"><label>Müşteriye Yansıtılan Ücret ₺</label><input id="mf-wo-fee" type="number"
+                  step="0.01" value="0" min="0" /></div>
+            </div>
+            <div class="ci-section">
+              <div class="ci-head">
+                <span class="ci-head-label">Ekstra Masraflar</span>
+                <button type="button" class="btn ghost sm" id="mf-add-ci">+ Kalem</button>
+              </div>
+              <div id="mf-ci-container"></div>
+            </div>
+            <div class="profit-line">
+              <span>Tahmini kâr / zarar</span>
+              <span class="profit-val" id="mf-profit-preview">₺0,00</span>
+            </div>
+          </div>
+          <div id="maint-err" class="inlineErr hidden"></div>
+        </form>
+      </div>
+      <div class="df">
+        <button class="btn ghost" data-close="dr-maint">Vazgeç</button>
+        <button class="btn" id="maint-save">Tamamla</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="dr-devpick" class="dov hidden">
+    <div class="drawer">
+      <div class="dh"><span class="dh-title">Cihaz Seçin</span><button class="dh-close"
+          data-close="dr-devpick">✕</button></div>
+      <div class="db">
+        <div class="field"><label>Müşteri</label>
+          <select id="dp-cust" class="ctrl">
+            <option value="">Tüm müşteriler</option>
+          </select>
+        </div>
+        <div class="field"><label>Cihaz *</label>
+          <select id="dp-device" class="ctrl" required>
+            <option value="">Önce yükleyin…</option>
+          </select>
+        </div>
+      </div>
+      <div class="df">
+        <button class="btn ghost" data-close="dr-devpick">Vazgeç</button>
+        <button class="btn" id="dp-select">Seç →</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="dr-user" class="dov hidden">
+    <div class="drawer">
+      <div class="dh"><span class="dh-title" id="dr-user-title">Yeni Kullanıcı</span><button class="dh-close"
+          data-close="dr-user">✕</button></div>
+      <div class="db">
+        <form id="user-form">
+          <input type="hidden" id="uf-mode" value="create" />
+          <input type="hidden" id="uf-user-id" />
+          <div class="field"><label>Ad Soyad *</label><input id="uf-name" type="text" required /></div>
+          <div class="field"><label>E-posta *</label><input id="uf-email" type="email" required /></div>
+          <div class="field" id="uf-pass-wrap"><label>Şifre *</label><input id="uf-pass" type="password" /></div>
+          <div class="field" id="uf-role-wrap"><label>Rol *</label>
+            <select id="uf-role" required>
+              <option value="Admin">Yönetici</option>
+              <option value="ShopOwner">İşletme Sahibi</option>
+              <option value="Technician" selected>Teknisyen</option>
+            </select>
+          </div>
+          <div class="field hidden" id="uf-expertise-wrap"><label>Uzmanlık Alanı (Cihaz Tipi) *</label>
+            <select id="uf-expertise">
+              <option value="">Uzmanlık Seçin...</option>
+              <option value="1">Asansör</option>
+              <option value="2">Kombi</option>
+              <option value="3">Su Arıtma</option>
+            </select>
+          </div>
+          <div class="field hidden" id="uf-owner-wrap"><label>İşletme Sahibi *</label>
+            <select id="uf-owner">
+              <option value="">İşletme Sahibi Seçin</option>
+            </select>
+          </div>
+          <div id="uf-edit-fields" class="hidden">
+            <div style="margin:16px 0 10px;border-top:1px solid var(--border);padding-top:12px">
+              <strong>Şifre Değiştir</strong> <span style="font-size:12px;color:var(--muted)">(opsiyonel)</span>
+            </div>
+            <div class="field"><label>Yeni Şifre</label><input id="uf-new-pass" type="password"
+                placeholder="Boş bırakılırsa değişmez" /></div>
+          </div>
+          <div id="user-err" class="inlineErr hidden"></div>
+        </form>
+      </div>
+      <div class="df">
+        <button class="btn ghost" data-close="dr-user">Vazgeç</button>
+        <button class="btn" id="user-save">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="dr-task-create" class="dov hidden">
+    <div class="drawer">
+      <div class="dh"><span class="dh-title">Yeni Görev</span><button class="dh-close"
+          data-close="dr-task-create">✕</button></div>
+      <div class="db">
+        <form id="task-create-form">
+          <div class="field"><label>Cihaz *</label>
+            <select id="tf-device" class="ctrl" required>
+              <option value="">Cihaz seçin</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Planlanan Tarih</label><input id="tf-date" type="date" /></div>
+            <div class="field"><label>Bakım Türü *</label>
+              <select id="tf-type" required>
+                <option value="1">Periyodik Bakım</option>
+                <option value="2">Arıza Onarım</option>
+                <option value="3">Filtre Değişimi</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Açıklama</label><textarea id="tf-desc" rows="2"
+              placeholder="Görev detayları..."></textarea></div>
+          <div id="task-create-err" class="inlineErr hidden"></div>
+        </form>
+      </div>
+      <div class="df">
+        <button class="btn ghost" data-close="dr-task-create">Vazgeç</button>
+        <button class="btn" id="task-create-save">Oluştur</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="dr-assign" class="dov hidden">
+    <div class="drawer">
+      <div class="dh"><span class="dh-title">Teknisyen Ata</span><button class="dh-close"
+          data-close="dr-assign">✕</button></div>
+      <div class="db">
+        <input type="hidden" id="af-task-id" />
+        <div class="field"><label>Teknisyen *</label>
+          <select id="af-technician" class="ctrl" required>
+            <option value="">Teknisyen seçin</option>
+          </select>
+        </div>
+        <div id="assign-err" class="inlineErr hidden"></div>
+      </div>
+      <div class="df">
+        <button class="btn ghost" data-close="dr-assign">Vazgeç</button>
+        <button class="btn" id="assign-save">Ata</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="dr-complete" class="dov hidden">
+    <div class="drawer wide">
+      <div class="dh"><span class="dh-title">Görev Tamamla</span><button class="dh-close"
+          data-close="dr-complete">✕</button></div>
+      <div class="db">
+        <form id="complete-form">
+          <input type="hidden" id="cf-task-id" />
+          
+          <div id="cf-owner-notes-wrapper" class="hidden" style="padding: 12px; background: var(--bg-alt); border-radius: 6px; margin-bottom: 16px; font-size: 13px;">
+            <strong style="display:block;margin-bottom:4px;color:var(--muted);">İşletme / Görev Notu:</strong>
+            <span id="cf-owner-notes-text"></span>
+          </div>
+
+          <div class="field-row">
+            <div class="field"><label>Sonuç Durumu *</label>
+              <select id="cf-status" required>
+                <option value="Completed">Tamamlandı</option>
+                <option value="Incomplete">Tamamlanamadı</option>
+              </select>
+            </div>
+            <div class="field"><label>İşlem Tarihi *</label><input id="cf-date" type="date" required /></div>
+          </div>
+          <div class="field"><label>Bakım Türü *</label>
+            <select id="cf-type" required>
+              <option value="1">Periyodik Bakım</option>
+              <option value="2">Arıza Onarım</option>
+              <option value="3">Filtre Değişimi</option>
+            </select>
+          </div>
+          <div class="field"><label>Sonuç Açıklaması</label><textarea id="cf-desc" rows="3"
+              placeholder="Yapılan işlemler veya tamamlanamama nedeni..."></textarea></div>
+          <div style="margin:20px 0 14px;border-top:1px solid var(--border);padding-top:16px">
+            <strong>Finans Bilgileri</strong>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Personel Maliyeti ₺</label><input id="cf-personnel" type="number" step="0.01"
+                value="0" min="0" /></div>
+            <div class="field"><label>Müşteriye Yansıtılan Ücret ₺</label><input id="cf-fee" type="number" step="0.01"
+                value="0" min="0" /></div>
+          </div>
+          <div class="ci-section">
+            <div class="ci-head">
+              <span class="ci-head-label">Ekstra Masraflar</span>
+              <button type="button" class="btn ghost sm" id="cf-add-ci">+ Kalem</button>
+            </div>
+            <div id="cf-ci-container"></div>
+          </div>
+          <div class="profit-line">
+            <span>Tahmini kâr / zarar</span>
+            <span class="profit-val" id="cf-profit-preview">₺0,00</span>
+          </div>
+          <div id="complete-err" class="inlineErr hidden"></div>
+        </form>
+      </div>
+      <div class="df">
+        <button class="btn ghost" data-close="dr-complete">Vazgeç</button>
+        <button class="btn" id="complete-save">Tamamla</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box"></div>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
